@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Card className="p-6">
           <h2 className="font-semibold">Demo ausprobieren</h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Ein Klick meldet dich im Beispiel-Workspace „Pixelwerk Studio“ an. Die Daten werden jede Nacht
+            Ein Klick meldet dich im Beispiel-Workspace „Pixelwerk Studio“ an. Die Daten werden alle 24 Stunden
             zurückgesetzt.
           </p>
           <div className="mt-4 space-y-2">

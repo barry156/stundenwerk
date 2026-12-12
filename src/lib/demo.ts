@@ -1,4 +1,4 @@
-/** Demo-Modus: Demo-Konten auf der Anmeldeseite, Schutz dieser Konten, nächtliches Zurücksetzen. */
+/** Demo-Modus: Demo-Konten auf der Anmeldeseite, Schutz dieser Konten, Zurücksetzen nach 24 Stunden. */
 export const DEMO_MODE = process.env.DEMO_MODE === "true";
 
 export const DEMO_DOMAIN = "@stundenwerk.demo";

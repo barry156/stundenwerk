@@ -65,7 +65,7 @@ export default async function WorkspaceLayout({
       <div className="flex-1 md:pl-60">
         {DEMO_MODE && (
           <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
-            Demo-Modus: Daten werden jede Nacht zurückgesetzt. Bitte keine echten Daten eingeben.
+            Demo-Modus: Daten werden alle 24 Stunden zurückgesetzt. Bitte keine echten Daten eingeben.
           </div>
         )}
         <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">{children}</main>
