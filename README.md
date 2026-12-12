@@ -2,6 +2,8 @@
 
 Zeiterfassung als SaaS für Agenturen und kleine Teams: Timer, Projekte mit Stundensatz und Budget, Berichte mit abrechenbaren Beträgen, CSV-Export und Teams mit Rollen. Jeder Workspace ist ein eigener Mandant, dessen Daten streng von den anderen getrennt sind.
 
+**Live-Demo:** [stundenwerk-ecru.vercel.app](https://stundenwerk-ecru.vercel.app) – Anmeldung mit einem Klick über die Demo-Konten.
+
 ![Übersicht mit laufendem Timer und Wochenstunden](docs/uebersicht.jpg)
 
 ## Funktionen
