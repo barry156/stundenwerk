@@ -86,12 +86,12 @@ Die Integrationstests legen pro Lauf eine eigene Datenbank an, spielen die Migra
 
 Die Demo läuft auf Vercel mit Prisma Postgres (beides im kostenlosen Tarif). Build-Befehl: `npm run vercel-build` (generiert den Prisma Client und spielt die Migrationen ein).
 
-| Variable | Zweck |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL-Verbindung (die Vercel-Integration setzt sie automatisch) |
-| `DEMO_MODE` | `true` für die öffentliche Demo |
+| Variable             | Zweck                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | PostgreSQL-Verbindung (die Vercel-Integration setzt sie automatisch)                                                               |
+| `DEMO_MODE`          | `true` für die öffentliche Demo                                                                                                    |
 | `BETTER_AUTH_SECRET` | Schlüssel für Sitzungen. Im Demo-Modus optional: fehlt er, wird er aus `DATABASE_URL` abgeleitet. Für echten Betrieb immer setzen. |
-| `BETTER_AUTH_URL` | optional; auf Vercel wird die Produktionsdomain automatisch verwendet |
-| `CRON_SECRET` | optional; schützt `/api/cron/demo-reset` für ein Zurücksetzen per Cron |
+| `BETTER_AUTH_URL`    | optional; auf Vercel wird die Produktionsdomain automatisch verwendet                                                              |
+| `CRON_SECRET`        | optional; schützt `/api/cron/demo-reset` für ein Zurücksetzen per Cron                                                             |
 
 Ohne Cron-Job hält sich die Demo selbst aktuell: Bei einer Demo-Anmeldung prüft `ensureFreshDemo`, ob die Daten älter als 24 Stunden sind, und setzt sie dann zurück. Ein PostgreSQL-Advisory-Lock verhindert, dass gleichzeitige Anmeldungen doppelt zurücksetzen.
