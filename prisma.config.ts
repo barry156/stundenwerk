@@ -8,6 +8,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.mts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: process.env["DATABASE_URL"] ?? process.env["POSTGRES_URL"],
   },
 });

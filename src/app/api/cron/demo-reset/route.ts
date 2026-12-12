@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { DEMO_MODE } from "@/lib/demo";
 
 /**
- * Setzt die Demo jede Nacht zurück (Vercel Cron, siehe vercel.json).
+ * Setzt die Demo per Cron-Aufruf zurück (optional, siehe README).
  * Vercel schickt "Authorization: Bearer <CRON_SECRET>"; ohne Demo-Modus passiert nichts.
  */
 export async function GET(request: Request) {

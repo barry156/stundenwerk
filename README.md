@@ -11,7 +11,7 @@ Zeiterfassung als SaaS für Agenturen und kleine Teams: Timer, Projekte mit Stun
 - **Berichte**: Stunden und Beträge nach Projekt, Person und Tag; Zeiträume wie „letzter Monat“ oder frei wählbar; CSV-Export für Excel.
 - **Teams**: Einladungslinks mit Ablaufdatum, Rollen Inhaber:in, Admin und Mitglied.
 - **Tarife**: Free (3 aktive Projekte, 3 Mitglieder) und Pro. Es gibt keinen Zahlungsanbieter, der Wechsel ist eine Demo, die Grenzen werden aber serverseitig geprüft.
-- **Demo-Modus**: drei Demo-Konten mit Beispieldaten, nächtliches Zurücksetzen per Cron.
+- **Demo-Modus**: drei Demo-Konten mit Beispieldaten; die Demo setzt sich bei der ersten Demo-Anmeldung nach 24 Stunden selbst zurück.
 
 ![Bericht mit Stunden pro Tag und abrechenbarem Betrag](docs/berichte.jpg)
 
@@ -84,4 +84,14 @@ Die Integrationstests legen pro Lauf eine eigene Datenbank an, spielen die Migra
 
 ## Deployment
 
-Gedacht für Vercel mit einer PostgreSQL-Datenbank (z. B. Neon). Umgebungsvariablen: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `DEMO_MODE`, `CRON_SECRET`. Das Build-Kommando `npm run vercel-build` spielt die Migrationen ein; `vercel.json` ruft nachts `/api/cron/demo-reset` auf.
+Die Demo läuft auf Vercel mit Prisma Postgres (beides im kostenlosen Tarif). Build-Befehl: `npm run vercel-build` (generiert den Prisma Client und spielt die Migrationen ein).
+
+| Variable | Zweck |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL-Verbindung (die Vercel-Integration setzt sie automatisch) |
+| `DEMO_MODE` | `true` für die öffentliche Demo |
+| `BETTER_AUTH_SECRET` | Schlüssel für Sitzungen. Im Demo-Modus optional: fehlt er, wird er aus `DATABASE_URL` abgeleitet. Für echten Betrieb immer setzen. |
+| `BETTER_AUTH_URL` | optional; auf Vercel wird die Produktionsdomain automatisch verwendet |
+| `CRON_SECRET` | optional; schützt `/api/cron/demo-reset` für ein Zurücksetzen per Cron |
+
+Ohne Cron-Job hält sich die Demo selbst aktuell: Bei einer Demo-Anmeldung prüft `ensureFreshDemo`, ob die Daten älter als 24 Stunden sind, und setzt sie dann zurück. Ein PostgreSQL-Advisory-Lock verhindert, dass gleichzeitige Anmeldungen doppelt zurücksetzen.

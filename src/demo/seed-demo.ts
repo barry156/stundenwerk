@@ -29,7 +29,7 @@ const TASKS: Record<string, string[]> = {
  * Legt den Demo-Workspace "Pixelwerk Studio" an: drei Personen mit verschiedenen Rollen,
  * Kunden, Projekte und rund sechs Wochen erfasste Zeiten bis gestern.
  */
-export async function seedDemo(db: PrismaClient, now = new Date()) {
+export async function seedDemo(db: Prisma.TransactionClient, now = new Date()) {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const users = [];
   for (const account of DEMO_ACCOUNTS) {
@@ -53,6 +53,7 @@ export async function seedDemo(db: PrismaClient, now = new Date()) {
       name: "Pixelwerk Studio",
       slug: DEMO_WORKSPACE_SLUG,
       plan: "PRO",
+      createdAt: now, // Grundlage für ensureFreshDemo
       memberships: {
         create: [
           { userId: lena.id, role: "OWNER" },
@@ -152,10 +153,34 @@ export async function seedDemo(db: PrismaClient, now = new Date()) {
 }
 
 /** Löscht alle Daten (nur im Demo-Modus aufrufen) und legt die Demo neu an. */
-export async function resetDemo(db: PrismaClient, now = new Date()) {
+export async function resetDemo(db: Prisma.TransactionClient, now = new Date()) {
   await db.$executeRawUnsafe(
     `TRUNCATE "time_entry", "project", "client", "invitation", "membership", "workspace",
       "session", "account", "verification", "rate_limit", "user" CASCADE`,
   );
   return seedDemo(db, now);
+}
+
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Hält die Demo frisch, ohne Cron-Job: Fehlt der Demo-Workspace oder ist er älter als
+ * 24 Stunden, wird alles zurückgesetzt. Ein Advisory Lock sorgt dafür, dass bei
+ * gleichzeitigen Anmeldungen nur eine Anfrage zurücksetzt; die anderen warten und
+ * sehen danach die frischen Daten.
+ */
+export async function ensureFreshDemo(db: PrismaClient, now = new Date()): Promise<"fresh" | "reset"> {
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(4711)`;
+      const workspace = await tx.workspace.findUnique({
+        where: { slug: DEMO_WORKSPACE_SLUG },
+        select: { createdAt: true },
+      });
+      if (workspace && now.getTime() - workspace.createdAt.getTime() < MAX_AGE_MS) return "fresh";
+      await resetDemo(tx, now);
+      return "reset";
+    },
+    { timeout: 60_000, maxWait: 60_000 },
+  );
 }

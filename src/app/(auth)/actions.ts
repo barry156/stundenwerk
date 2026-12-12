@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { isAPIError } from "better-auth/api";
 import { z } from "zod";
 import type { ActionState } from "@/components/forms";
+import { ensureFreshDemo } from "@/demo/seed-demo";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { DEMO_ACCOUNTS, DEMO_MODE, DEMO_PASSWORD, DEMO_WORKSPACE_SLUG } from "@/lib/demo";
 import { fieldErrors } from "@/lib/validation";
 
@@ -43,6 +45,8 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
 export async function signInDemo(formData: FormData) {
   const email = String(formData.get("email") ?? "");
   if (!DEMO_MODE || !DEMO_ACCOUNTS.some((a) => a.email === email)) redirect("/anmelden");
+  // Legt die Demo beim ersten Aufruf an und setzt sie zurück, wenn sie älter als 24 Stunden ist.
+  await ensureFreshDemo(db);
   await auth.api.signInEmail({ body: { email, password: DEMO_PASSWORD }, headers: await headers() });
   redirect(`/w/${DEMO_WORKSPACE_SLUG}`);
 }
